@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # Argo CD Applications live in the Argo CD control-plane namespace.
+  name: ai-task-platform-production
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: ai-task-platform
+    app.kubernetes.io/part-of: ai-task-platform
+    environment: production
+  # Cascade-delete the app's Kubernetes resources when this Application is deleted.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  # The Argo CD project this app belongs to ("default" ships out of the box).
+  project: default
+
+  # Where the desired state lives (Git = source of truth).
+  source:
+    # Infrastructure repository (split from the application repo).
+    repoURL: https://github.com/Preeti980/AI-Task-Platform-Infra.git
+    # Branch, tag, or commit to track. Pin to a tag/commit for stricter prod control.
+    targetRevision: main
+    # Kustomize directory Argo CD renders and applies (infra repo root = k8s/).
+    path: k8s/overlays/production
+
+  # Where to deploy. in-cluster API + the namespace the manifests target.
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-task-platform
+
+  syncPolicy:
+    # Continuous GitOps: apply Git automatically.
+    automated:
+      prune: true        # delete resources removed from Git
+      selfHeal: true     # revert manual/drifted changes back to Git state
+      allowEmpty: false  # refuse to sync an empty manifest set (safety guard)
+    syncOptions:
+      - CreateNamespace=true    # create ai-task-platform if it doesn't exist
+      - PruneLast=true          # prune only after new resources are healthy
+      - ApplyOutOfSyncOnly=true # only apply resources that actually differ
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+  # Keep a bounded history of synced revisions for rollback.
+  revisionHistoryLimit: 10

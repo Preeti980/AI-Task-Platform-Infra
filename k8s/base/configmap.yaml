@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Non-secret configuration shared by backend, worker (and harmlessly frontend).
+  # NOTE: PORT is intentionally omitted so it never overrides the frontend's 3000.
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  FRONTEND_URL: "http://ai-task-platform.local"
+  REDIS_URL: "redis://redis:6379"
+  QUEUE_NAME: "tasks"
+  BULL_PREFIX: "bull"
+  JWT_EXPIRES_IN: "1d"
+  BCRYPT_SALT_ROUNDS: "12"
