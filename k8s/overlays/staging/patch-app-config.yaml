@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  # Match the staging-prefixed Redis Service name.
+  REDIS_URL: "redis://staging-redis:6379"

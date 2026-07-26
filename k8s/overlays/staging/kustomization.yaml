@@ -5,3 +5,7 @@ namePrefix: staging-
 
 resources:
   - ../../base
+
+patches:
+  - path: patch-app-config.yaml
+  - path: patch-app-secrets.yaml
